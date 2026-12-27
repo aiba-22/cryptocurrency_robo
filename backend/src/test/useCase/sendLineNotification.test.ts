@@ -1,11 +1,11 @@
-import { sendTestNotification } from "../../useCase/sendLineNotification";
+import { sendLineNotification } from "../../useCase/sendLineNotification";
 import LineService from "../../service/lineService";
 import LineApiService from "../../service/lineApiService";
 
 jest.mock("../../service/lineService");
 jest.mock("../../service/lineApiService");
 
-describe("sendTestNotification", () => {
+describe("sendLineNotification", () => {
   const mockLineServiceFind = jest.fn();
   const mockSendMessage = jest.fn();
 
@@ -23,20 +23,20 @@ describe("sendTestNotification", () => {
 
   it("メッセージの送信結果を返す", async () => {
     mockLineServiceFind.mockResolvedValue({
-      userId: "testUserId",
+      lineUserId: "testUserId",
       channelAccessToken: "testChannelAccessToken",
     });
-    mockSendMessage.mockResolvedValue("success");
-    await expect(sendTestNotification("testMessage")).resolves.toEqual(
-      "success"
-    );
+    mockSendMessage.mockResolvedValue({ status: "success" });
+    await expect(sendLineNotification("testMessage")).resolves.toEqual({
+      status: "success",
+    });
     expect(mockSendMessage).toHaveBeenCalledWith("testMessage");
   });
 
   it("Line設定がない場合systemErrorを返す", async () => {
     mockLineServiceFind.mockResolvedValue(null);
 
-    await expect(sendTestNotification("testMessage")).resolves.toEqual(
+    await expect(sendLineNotification("testMessage")).resolves.toEqual(
       "systemError"
     );
     expect(mockSendMessage).not.toHaveBeenCalled();

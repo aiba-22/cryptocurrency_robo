@@ -1,6 +1,6 @@
-import * as controller from "../../controllers/lineController";
+import * as controller from "../../controllers/lineAccountController";
 import * as schema from "../../schema/lineSchema";
-import LineService from "../../service//lineService";
+import LineService from "../../service/lineService";
 
 const mockResponse = () => {
   const res = {} as any;
@@ -56,12 +56,12 @@ describe("LineControllerのテスト", () => {
       const res = mockResponse();
 
       jest.spyOn(schema.createLineSchema, "parse").mockReturnValue(validBody);
-      jest.spyOn(LineService.prototype, "create").mockResolvedValue("success");
+      jest.spyOn(LineService.prototype, "create").mockResolvedValue({ status: "success" });
 
       await controller.create(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {
@@ -88,12 +88,12 @@ describe("LineControllerのテスト", () => {
       const res = mockResponse();
 
       jest.spyOn(schema.updateLineSchema, "parse").mockReturnValue(validBody);
-      jest.spyOn(LineService.prototype, "update").mockResolvedValue("success");
+      jest.spyOn(LineService.prototype, "update").mockResolvedValue({ status: "success" });
 
       await controller.update(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {

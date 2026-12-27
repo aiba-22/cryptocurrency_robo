@@ -1,6 +1,6 @@
-import { sendLineTest } from "../../controllers/notificationController";
+import { sendToLine } from "../../controllers/notificationController";
 import { lineNotificationSchema } from "../../schema/lineSchema";
-import { sendTestNotification } from "../../useCase/sendLineNotification";
+import { sendLineNotification } from "../../useCase/sendLineNotification";
 
 jest.mock("../../useCase/sendLineNotification");
 
@@ -18,17 +18,17 @@ describe("lineNotificationControllerのテスト", () => {
     jest.resetAllMocks();
   });
 
-  describe("sendLineTest関数のテスト", () => {
+  describe("sendToLine関数のテスト", () => {
     it("正常時はjsonで結果を返す", async () => {
       const res = mockResponse();
       const message = "test_message";
-      const mockResult = "success";
+      const mockResult = { status: "success" };
 
       jest.spyOn(lineNotificationSchema, "parse").mockReturnValue({ message });
 
-      (sendTestNotification as jest.Mock).mockReturnValue("success");
+      (sendLineNotification as jest.Mock).mockResolvedValue(mockResult);
 
-      await sendLineTest(req as any, res);
+      await sendToLine(req as any, res);
 
       expect(res.json).toHaveBeenCalledWith(mockResult);
     });
@@ -40,7 +40,7 @@ describe("lineNotificationControllerのテスト", () => {
         throw new Error();
       });
 
-      await expect(sendLineTest(req as any, res)).rejects.toThrow();
+      await expect(sendToLine(req as any, res)).rejects.toThrow();
     });
   });
 });

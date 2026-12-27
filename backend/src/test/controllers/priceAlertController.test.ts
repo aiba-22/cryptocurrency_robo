@@ -65,12 +65,12 @@ describe("cryptocurrencyStaticOrderControllerのテスト", () => {
         .mockReturnValue(validBody);
       jest
         .spyOn(PriceAlertService.prototype, "create")
-        .mockResolvedValue("success");
+        .mockResolvedValue({ status: "success" });
 
       await controller.create(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {
@@ -106,12 +106,12 @@ describe("cryptocurrencyStaticOrderControllerのテスト", () => {
         .mockReturnValue(validBody);
       jest
         .spyOn(PriceAlertService.prototype, "update")
-        .mockResolvedValue("success");
+        .mockResolvedValue({ status: "success" });
 
       await controller.update(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {

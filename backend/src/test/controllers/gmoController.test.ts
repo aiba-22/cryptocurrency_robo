@@ -1,4 +1,4 @@
-import * as controller from "../../controllers/gmoController";
+import * as controller from "../../controllers/gmoAccountController";
 import * as schema from "../../schema/gmoSchema";
 import GmoService from "../../service/gmoService";
 
@@ -57,12 +57,12 @@ describe("gmoControllerのテスト", () => {
       const res = mockResponse();
 
       jest.spyOn(schema.createGmoSchema, "parse").mockReturnValue(validBody);
-      jest.spyOn(GmoService.prototype, "create").mockResolvedValue("success");
+      jest.spyOn(GmoService.prototype, "create").mockResolvedValue({ status: "success" });
 
       await controller.create(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {
@@ -89,12 +89,12 @@ describe("gmoControllerのテスト", () => {
       const res = mockResponse();
 
       jest.spyOn(schema.updateGmoSchema, "parse").mockReturnValue(validBody);
-      jest.spyOn(GmoService.prototype, "update").mockResolvedValue("success");
+      jest.spyOn(GmoService.prototype, "update").mockResolvedValue({ status: "success" });
 
       await controller.update(req as any, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith("success");
+      expect(res.json).toHaveBeenCalledWith({ status: "success" });
     });
 
     it("例外発生時は例外がthrowされる", async () => {

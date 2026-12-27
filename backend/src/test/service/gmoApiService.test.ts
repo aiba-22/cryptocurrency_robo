@@ -1,14 +1,9 @@
 import GmoApiService from "../../service/gmoApiService";
-import { GmoAccountRepository } from "../../db/repositories/gmoAccountRepository";
 import axios from "axios";
 import crypto from "crypto";
 
 jest.mock("axios");
 jest.mock("crypto");
-jest.mock("../../db/prismaClient", () => ({
-  transaction: jest.fn(),
-}));
-jest.mock("../../db/repositories/gmoAccountRepository");
 
 describe("GmoApiService", () => {
   let gmoApiService: GmoApiService;
@@ -84,33 +79,45 @@ describe("GmoApiService", () => {
       };
       (crypto.createHmac as jest.Mock).mockReturnValue(mockHmac);
 
-      (axios.get as jest.Mock).mockResolvedValue({ data: { assets: [] } });
+      (axios.get as jest.Mock).mockResolvedValue({
+        data: {
+          status: 0,
+          data: [
+            {
+              amount: "1.5",
+              available: "1.0",
+              conversionRate: "5000000",
+              symbol: "BTC",
+            },
+          ],
+        },
+      });
 
       const result = await gmoApiService.fetchAssets();
 
-      expect(result).toEqual({ assets: [] });
+      expect(result).toEqual({
+        status: "success",
+        data: [
+          {
+            amount: 1.5,
+            available: 1,
+            conversionRate: 5000000,
+            symbol: "BTC",
+          },
+        ],
+      });
     });
   });
 
   describe("order", () => {
     it("注文成功時に'success'を返す", async () => {
-      const mockFindById = jest.fn().mockResolvedValue({
-        id: 1,
-        api_key: "api_key",
-        secret_key: "secret_key",
-      });
-
-      (GmoAccountRepository as jest.Mock).mockImplementation(() => ({
-        findById: mockFindById,
-      }));
-
       const mockHmac = {
         update: jest.fn().mockReturnThis(),
         digest: jest.fn().mockReturnValue("signed"),
       };
       (crypto.createHmac as jest.Mock).mockReturnValue(mockHmac);
 
-      (axios.post as jest.Mock).mockResolvedValue({ data: { status: 1 } });
+      (axios.post as jest.Mock).mockResolvedValue({ data: { status: 0 } });
 
       const result = await gmoApiService.order({
         symbol: "BTC",
@@ -123,17 +130,7 @@ describe("GmoApiService", () => {
     });
 
     it("注文失敗時に'failure'を返す", async () => {
-      const mockFindById = jest.fn().mockResolvedValue({
-        id: 1,
-        api_key: "api_key",
-        secret_key: "secret_key",
-      });
-
-      (GmoAccountRepository as jest.Mock).mockImplementation(() => ({
-        findById: mockFindById,
-      }));
-
-      (axios.post as jest.Mock).mockResolvedValue({ data: { status: 0 } });
+      (axios.post as jest.Mock).mockResolvedValue({ data: { status: 1 } });
 
       const result = await gmoApiService.order({
         symbol: "BTC",

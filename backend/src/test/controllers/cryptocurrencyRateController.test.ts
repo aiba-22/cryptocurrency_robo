@@ -18,18 +18,21 @@ describe("cryptocurrencyRateControllerのテスト", () => {
   it("正常時はjsonで結果を返す", async () => {
     const res = mockResponse();
 
-    const mockResult = [
-      {
-        ask: "50200.50",
-        bid: "50100.25",
-        high: "51000.00",
-        last: "50150.00",
-        low: "49500.00",
-        symbol: "BTC",
-        timestamp: "1715744400000",
-        volume: "123.456",
-      },
-    ];
+    const mockResult = {
+      status: "success" as const,
+      rateList: [
+        {
+          ask: "50200.50",
+          bid: "50100.25",
+          high: "51000.00",
+          last: "50150.00",
+          low: "49500.00",
+          symbol: "BTC",
+          timestamp: "1715744400000",
+          volume: "123.456",
+        },
+      ],
+    };
     jest
       .spyOn(GmoApiService.prototype, "fetchTradingRateList")
       .mockResolvedValue(mockResult);
