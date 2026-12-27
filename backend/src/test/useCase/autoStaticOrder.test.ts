@@ -168,6 +168,20 @@ describe("autoStaticOrder", () => {
     expect(mockSendMessage).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["failure", "失敗しました"],
+    ["systemError", "確認できませんでした"],
+  ])("注文結果が%sの場合、成功とは通知しない", async (status, expected) => {
+    mockOrder.mockResolvedValue({ status });
+
+    await autoStaticOrder();
+
+    expect(mockSendMessage).toHaveBeenCalledTimes(1);
+    expect(mockSendMessage).toHaveBeenCalledWith(
+      expect.stringContaining(expected)
+    );
+  });
+
   it("注文条件を満たさない場合は何もしない", async () => {
     mockFetchTradingRateList.mockResolvedValue(
       buildRateList({ ask: "5510", bid: "5500" })

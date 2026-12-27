@@ -13,6 +13,12 @@ type Asset = {
   symbol: string;
 };
 
+type TradingRule = {
+  symbol: string;
+  minOrderSize: string;
+  sizeStep: string;
+};
+
 type OrderConditions = {
   id: number;
   symbol: string;
@@ -45,10 +51,12 @@ export class OrderBuilderService {
     orderConditions,
     rateList,
     assets,
+    ruleList,
   }: {
     orderConditions: OrderConditions;
     rateList: Rate[];
     assets: Asset[];
+    ruleList: TradingRule[];
   }): Order | undefined {
     if (!this.isConditionEnabled(orderConditions)) return;
 
@@ -64,14 +72,18 @@ export class OrderBuilderService {
       orderConditions.basePrice * (1 + orderConditions.sellPriceAdjustmentRate);
     if (rate.bid <= targetSellPrice) return;
 
-    const sellVolume = orderConditions.sellVolumeAdjustmentRate * available;
-    if (sellVolume <= 0) return;
+    const size = this.adjustSizeToRule({
+      symbol: orderConditions.symbol,
+      size: orderConditions.sellVolumeAdjustmentRate * available,
+      ruleList,
+    });
+    if (!size) return;
 
     return this.createOrder(
       orderConditions.symbol,
       ORDER_SIDE.SELL,
       rate.bid,
-      sellVolume
+      size
     );
   }
 
@@ -79,10 +91,12 @@ export class OrderBuilderService {
     orderConditions,
     rateList,
     assets,
+    ruleList,
   }: {
     orderConditions: OrderConditions;
     rateList: Rate[];
     assets: Asset[];
+    ruleList: TradingRule[];
   }): Order | undefined {
     if (!this.isConditionEnabled(orderConditions)) return;
 
@@ -102,8 +116,12 @@ export class OrderBuilderService {
 
     const buyAmount = orderConditions.buyVolumeAdjustmentRate * availableJPY;
 
-    const size = buyAmount / rate.ask;
-    if (size <= 0) return;
+    const size = this.adjustSizeToRule({
+      symbol: orderConditions.symbol,
+      size: buyAmount / rate.ask,
+      ruleList,
+    });
+    if (!size) return;
 
     return this.createOrder(
       orderConditions.symbol,
@@ -182,6 +200,29 @@ export class OrderBuilderService {
     return true;
   }
 
+  // 取引所の注文単位に合わせて切り捨てる。最小注文数量に満たない場合は注文しない
+  private adjustSizeToRule({
+    symbol,
+    size,
+    ruleList,
+  }: {
+    symbol: string;
+    size: number;
+    ruleList: TradingRule[];
+  }): number | undefined {
+    const rule = ruleList.find((rule) => rule.symbol === symbol);
+    if (!rule) return;
+
+    const step = Number(rule.sizeStep);
+    const decimals = rule.sizeStep.split(".")[1]?.length ?? 0;
+    // 0.3 / 0.1 = 2.999... のような浮動小数点誤差で1単位少なくなるのを防ぐ
+    const stepCount = Math.floor(size / step + 1e-9);
+    const adjustedSize = Number((stepCount * step).toFixed(decimals));
+
+    if (adjustedSize < Number(rule.minOrderSize)) return;
+    return adjustedSize;
+  }
+
   private createOrder(
     symbol: string,
     side: string,
@@ -192,7 +233,7 @@ export class OrderBuilderService {
       symbol,
       side,
       price: parseFloat(price.toFixed(3)),
-      size: Math.round(size),
+      size,
     };
   }
 

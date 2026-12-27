@@ -1,10 +1,11 @@
-import { ORDER_SIDE, ORDER_TYPE } from "../service/constants";
+import { ORDER_TYPE } from "../service/constants";
 import GmoService from "../service/gmoService";
 import GmoApiService from "../service/gmoApiService";
 import LineService from "../service/lineService";
 import LineApiService from "../service/lineApiService";
 import CryptocurrencyStaticOrderService from "../service/cryptocurrencyStaticOrderService";
 import { OrderBuilderService } from "../service/orderBuilderService";
+import { buildOrderMessage } from "./buildOrderMessage";
 
 export const autoStaticOrder = async () => {
   const gmoService = new GmoService();
@@ -47,7 +48,7 @@ export const autoStaticOrder = async () => {
   if (!order) return;
 
   const { symbol, side, price, size } = order;
-  await gmoApiService.order({
+  const { status } = await gmoApiService.order({
     symbol,
     side,
     price,
@@ -59,8 +60,7 @@ export const autoStaticOrder = async () => {
   if (!line?.channelAccessToken || !line?.lineUserId) return;
 
   const lineApiService = new LineApiService(line);
-  const orderType = side === ORDER_SIDE.BUY ? "買い" : "売り";
   await lineApiService.sendMessage(
-    `${order.symbol}の${orderType}注文（${price}円, ${size}枚）が成功しました。`
+    buildOrderMessage({ status, symbol, side, price, size })
   );
 };

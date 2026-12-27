@@ -109,7 +109,46 @@ describe("GmoApiService", () => {
     });
   });
 
+  describe("fetchTradingRuleList", () => {
+    it("取引ルールが取得できた場合、ruleList付きで返す", async () => {
+      const ruleList = [
+        { symbol: "BTC", minOrderSize: "0.00001", sizeStep: "0.00001" },
+      ];
+      (axios.get as jest.Mock).mockResolvedValue({ data: { data: ruleList } });
+
+      const result = await gmoApiService.fetchTradingRuleList();
+
+      expect(result).toEqual({ status: "success", ruleList });
+    });
+
+    it("通信に失敗した場合、systemErrorを返す", async () => {
+      (axios.get as jest.Mock).mockRejectedValue(new Error());
+
+      const result = await gmoApiService.fetchTradingRuleList();
+
+      expect(result).toEqual({ status: "systemError" });
+    });
+  });
+
   describe("order", () => {
+    it("価格と数量を指数表記にせず文字列で送る", async () => {
+      (crypto.createHmac as jest.Mock).mockReturnValue({
+        update: jest.fn().mockReturnThis(),
+        digest: jest.fn().mockReturnValue("signed"),
+      });
+      (axios.post as jest.Mock).mockResolvedValue({ data: { status: 0 } });
+
+      await gmoApiService.order({
+        symbol: "BTC",
+        side: "BUY",
+        price: 15000000,
+        size: 0.00001,
+      });
+
+      const body = JSON.parse((axios.post as jest.Mock).mock.calls[0][1]);
+      expect(body).toMatchObject({ price: "15000000", size: "0.00001" });
+    });
+
     it("注文成功時に'success'を返す", async () => {
       const mockHmac = {
         update: jest.fn().mockReturnThis(),

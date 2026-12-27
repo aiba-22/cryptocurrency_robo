@@ -1,10 +1,10 @@
-import { ORDER_SIDE } from "../service/constants";
 import GmoService from "../service/gmoService";
 import GmoApiService from "../service/gmoApiService";
 import LineService from "../service/lineService";
 import LineApiService from "../service/lineApiService";
 import CryptocurrencyAdjustmentOrderService from "../service/cryptocurrencyAdjustmentOrderService";
 import { OrderBuilderService } from "../service/orderBuilderService";
+import { buildOrderMessage } from "./buildOrderMessage";
 
 export const autoAdjustmentOrder = async () => {
   const gmoService = new GmoService();
@@ -24,42 +24,48 @@ export const autoAdjustmentOrder = async () => {
     return;
   }
 
+  const { ruleList } = await gmoApiService.fetchTradingRuleList();
+  if (!ruleList) return;
+
   const orderBuilderService = new OrderBuilderService();
   const adjustmentBuyOrder = orderBuilderService.buildAdjustmentBuyOrder({
     orderConditions,
     rateList,
     assets: assets.data,
+    ruleList,
   });
 
   const adjustmentSellOrder = orderBuilderService.buildAdjustmentSellOrder({
     orderConditions,
     rateList,
     assets: assets.data,
+    ruleList,
   });
   const adjustmentOrder = adjustmentBuyOrder || adjustmentSellOrder;
   if (!adjustmentOrder) return;
 
   const { symbol, side, price, size } = adjustmentOrder;
-  await gmoApiService.order({
+  const { status } = await gmoApiService.order({
     symbol,
     side,
     price,
     size,
   });
 
-  await orderService.update({
-    id: orderConditions.id,
-    symbol: orderConditions.symbol,
-    basePrice: price,
-  });
+  if (status === "success") {
+    await orderService.update({
+      id: orderConditions.id,
+      symbol: orderConditions.symbol,
+      basePrice: price,
+    });
+  }
 
   const lineService = new LineService();
   const line = await lineService.find();
   if (!line?.channelAccessToken || !line?.lineUserId) return;
 
   const lineApiService = new LineApiService(line);
-  const orderType = side === ORDER_SIDE.BUY ? "買い" : "売り";
   await lineApiService.sendMessage(
-    `${symbol}の${orderType}注文（${price}円, ${size}枚）を行いました。`
+    buildOrderMessage({ status, symbol, side, price, size })
   );
 };

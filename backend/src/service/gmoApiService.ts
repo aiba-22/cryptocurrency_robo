@@ -4,6 +4,10 @@ import crypto from "crypto";
 const BASE_PUBLIC = "https://api.coin.z.com/public";
 const BASE_PRIVATE = "https://api.coin.z.com/private";
 
+// 0.00001が"1e-5"のような指数表記になるのを避けて文字列にする
+const toDecimalString = (value: number) =>
+  value.toFixed(8).replace(/\.?0+$/, "");
+
 export default class GmoApiService {
   private apiKey?: string;
   private secretKey?: string;
@@ -44,6 +48,23 @@ export default class GmoApiService {
       const result = await axios.get(BASE_PUBLIC + path);
       if (result?.data?.data.length === 0) return { status: "nonData" };
       return { status: "success", rateList: result?.data?.data };
+    } catch (error) {
+      return { status: "systemError" };
+    }
+  }
+
+  async fetchTradingRuleList(): Promise<{
+    status: "success" | "systemError" | "nonData";
+    ruleList?: {
+      symbol: string;
+      minOrderSize: string;
+      sizeStep: string;
+    }[];
+  }> {
+    try {
+      const result = await axios.get(BASE_PUBLIC + "/v1/symbols");
+      if (!result?.data?.data?.length) return { status: "nonData" };
+      return { status: "success", ruleList: result.data.data };
     } catch (error) {
       return { status: "systemError" };
     }
@@ -128,8 +149,8 @@ export default class GmoApiService {
       side,
       executionType: "LIMIT",
       timeInForce: "FAS",
-      price,
-      size,
+      price: toDecimalString(price),
+      size: toDecimalString(size),
     });
     const headers = this.generateHeaders("POST", path, body);
     try {
