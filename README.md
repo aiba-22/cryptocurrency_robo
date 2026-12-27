@@ -65,14 +65,19 @@
 
 ##  使用技術
 
-### フロントエンド
-- React
-- TypeScript
+- Next.js（App Router）/ React / TypeScript
+- MUI / TanStack Query / React Hook Form
+- Prisma / MySQL
+- node-cron（自動売買・価格アラートのバッチ）
 
-### バックエンド
-- Express.js
-- TypeScript
+## 構成
 
+- `src/app`: 画面とAPI（Route Handlers）
+- `src/components`, `src/feature`, `src/apiClients`: 画面側の処理
+- `src/server`: DBアクセス、GMO・LINEとの連携、売買の処理
+- `src/batch.ts`: バッチ。二重注文を防ぐため、Next.jsとは別のプロセスで1つだけ動かす
+
+ログイン機能がないため、ローカル専用です。`localhost` 以外からのアクセスは拒否します。
 
 ## 開始手順
 
@@ -82,10 +87,26 @@ git clone https://github.com/aiba-22/cryptocurrency_robo.git
 
 ### 2. Docker コンテナのビルドと起動
 
-docker-compose up
+docker compose up -d --build
+
+バッチも同時に起動し、有効な売買設定があれば実際に注文します。画面だけを起動する場合は次のコマンドを使います。
+
+docker compose up -d --build web
+
+自動売買だけを止める場合は次のコマンドを使います。
+
+docker compose stop batch
 
 ### 3. アプリケーションへのアクセス
 
 http://localhost:3000
 
+## 開発
 
+Node.js 20.9以上が必要です。
+
+npm ci
+npm run prisma:generate
+npm run typecheck
+npm run lint
+npm test

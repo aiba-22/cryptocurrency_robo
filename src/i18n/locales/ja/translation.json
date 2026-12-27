@@ -1,0 +1,145 @@
+{
+  "automaticTrading": {
+    "title": "自動取引設定"
+  },
+
+  "repeatTrading": {
+    "title": "定量トレード",
+    "form": {
+      "symbolLabel": "対象通貨",
+      "buySwitchLabel": "買い注文を設定",
+      "sellSwitchLabel": "売り注文を設定",
+      "saveButton": "保存"
+    },
+    "validation": {
+      "selectCurrency": "通貨を選択してください"
+    },
+    "list": {
+      "systemError": "システムエラー"
+    },
+    "save": {
+      "systemError": "システムエラー",
+      "success": "保存に成功しました。"
+    },
+    "orderForm": {
+      "priceLabel": "価格",
+      "volumeLabel": "数量",
+      "validation": {
+        "required": "入力必須項目です",
+        "minValue": "0以上を入力してください"
+      }
+    },
+    "systemError": "システムエラー"
+  },
+  "adjustmentTrading": {
+    "title": "可変トレード",
+    "form": {
+      "symbolLabel": "対象通貨",
+      "enableSwitchLabel": "注文を設定",
+      "saveButton": "保存"
+    },
+    "validation": {
+      "selectCurrency": "通貨を選択してください"
+    },
+    "list": {
+      "systemError": "システムエラー"
+    },
+    "save": {
+      "systemError": "システムエラー",
+      "success": "保存に成功しました。"
+    },
+    "orderForm": {
+      "basePriceLabel": "基準価格（※売買成立した価格に都度更新されます）",
+      "buySectionLabel": "買い",
+      "buyPriceAdjustmentRateLabel": "下落率",
+      "buyVolumeAdjustmentRateLabel": "数量率",
+      "sellSectionLabel": "売り",
+      "sellPriceAdjustmentRateLabel": "上昇率",
+      "sellVolumeAdjustmentRateLabel": "数量率",
+      "validation": {
+        "required": "入力必須項目です",
+        "minValue": "0.001以上を入力してください"
+      }
+    },
+    "systemError": "システムエラー"
+  },
+
+  "gmo": {
+    "title": "GMO設定",
+    "form": {
+      "configured": "設定済みです。変更する場合だけ、両方の項目を入力してください。",
+      "apiKeyLabel": "APIキー",
+      "secretKeyLabel": "シークレットキー",
+      "saveButton": "保存"
+    },
+    "validation": {
+      "required": "必須項目です"
+    },
+    "findSetting": {
+      "systemError": "システムエラー"
+    },
+    "save": {
+      "systemError": "システムエラー",
+      "success": "保存に成功しました。"
+    },
+    "systemError": "システムエラー"
+  },
+
+  "line": {
+    "title": "LINE設定",
+    "form": {
+      "configured": "設定済みです。変更する場合だけ、両方の項目を入力してください。",
+      "tokenLabel": "LINEトークン",
+      "userIdLabel": "LINEユーザーID",
+      "saveButton": "保存",
+      "testButton": "通知テスト",
+      "testMessage": "通知テスト",
+      "success": "保存に成功しました"
+    },
+    "validation": {
+      "required": "入力必須項目です"
+    },
+    "findSetting": {
+      "systemError": "システムエラーが発生しました"
+    },
+    "save": {
+      "success": "保存に成功しました",
+      "error": "保存に失敗しました"
+    },
+    "notification": {
+      "success": "通知を送信しました",
+      "error": "通知に失敗しました"
+    },
+    "systemError": "システムエラー"
+  },
+
+  "priceAlert": {
+    "title": "価格アラート設定",
+    "form": {
+      "symbolLabel": "対象通貨",
+      "priceLabel": "目標価格",
+      "pricePlaceholder": "例: 5000000",
+      "conditionLabel": "通知条件",
+      "conditionUpper": "価格が上回ったら",
+      "conditionLower": "価格が下回ったら",
+      "saveButton": "保存"
+    },
+    "validation": {
+      "required": "入力必須項目です"
+    },
+    "save": {
+      "success": "保存に成功しました",
+      "error": "保存に失敗しました"
+    },
+    "findSetting": {
+      "systemError": "システムエラーが発生しました"
+    },
+    "systemError": "システムエラー"
+  },
+
+  "rate": {
+    "list": {
+      "systemError": "システムエラー"
+    }
+  }
+}
