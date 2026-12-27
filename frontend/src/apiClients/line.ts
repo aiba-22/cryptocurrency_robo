@@ -41,7 +41,7 @@ export const sendLineNotification = async (
   status: "success" | "tooManyRequests" | "badRequest" | "systemError";
 }> => {
   const result = await axios.post(
-    "http://localhost:3001/api/notification/sendLineTest",
+    "http://localhost:3001/api/notification/line",
     { message }
   );
   return result.data;
