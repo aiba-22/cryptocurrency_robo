@@ -10,7 +10,7 @@ services:
       - /usr/src/app/node_modules
     command: ["npm", "start"]
     ports:
-      - 3000:3000
+      - 127.0.0.1:3000:3000
 
   backend:
     build: backend
@@ -22,7 +22,7 @@ services:
       - /usr/src/app/node_modules
     command: sh -c "npm run migrate && npm run dev"
     ports:
-      - 3001:3001
+      - 127.0.0.1:3001:3001
     depends_on:
       - db
 
@@ -47,7 +47,7 @@ services:
     volumes:
       - db-data:/var/lib/mysql
     ports:
-      - 3306:3306
+      - 127.0.0.1:3306:3306
 
 volumes:
   db-data:
