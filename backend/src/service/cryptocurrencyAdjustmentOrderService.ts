@@ -31,7 +31,7 @@ export default class CryptocurrencyAdjustmentOrderService {
     return {
       id,
       symbol,
-      basePrice,
+      basePrice: Number(basePrice),
       isEnabled,
       buyPriceAdjustmentRate: Number(buyPriceAdjustmentRate),
       buyVolumeAdjustmentRate: Number(buyVolumeAdjustmentRate),

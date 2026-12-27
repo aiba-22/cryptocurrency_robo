@@ -47,6 +47,7 @@ const buildRateList = ({ ask, bid }: { ask: string; bid: string }) => ({
 
 describe("autoStaticOrder", () => {
   const mockList = jest.fn();
+  const mockUpdate = jest.fn();
   const mockFetchTradingRateList = jest.fn();
   const mockFetchAssets = jest.fn();
   const mockGmoFind = jest.fn();
@@ -59,6 +60,7 @@ describe("autoStaticOrder", () => {
 
     (CryptocurrencyStaticOrderService as jest.Mock).mockImplementation(() => ({
       list: mockList,
+      update: mockUpdate,
     }));
     (GmoService as jest.Mock).mockImplementation(() => ({
       find: mockGmoFind,
@@ -93,6 +95,7 @@ describe("autoStaticOrder", () => {
       ],
     });
     mockOrder.mockResolvedValue({ status: "success" });
+    mockUpdate.mockResolvedValue({ status: "success" });
     mockLineFind.mockResolvedValue({
       id: 1,
       lineUserId: "testUserId",
@@ -176,9 +179,38 @@ describe("autoStaticOrder", () => {
 
     await autoStaticOrder();
 
+    expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockSendMessage).toHaveBeenCalledTimes(1);
     expect(mockSendMessage).toHaveBeenCalledWith(
       expect.stringContaining(expected)
+    );
+  });
+
+  it("買い注文の成功後、買いの設定だけを無効にする", async () => {
+    await autoStaticOrder();
+
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+    expect(mockUpdate).toHaveBeenCalledWith({ id: 1, isEnabled: 0 });
+  });
+
+  it("売り注文の成功後、売りの設定だけを無効にする", async () => {
+    mockFetchTradingRateList.mockResolvedValue(
+      buildRateList({ ask: "6110", bid: "6100" })
+    );
+
+    await autoStaticOrder();
+
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+    expect(mockUpdate).toHaveBeenCalledWith({ id: 2, isEnabled: 0 });
+  });
+
+  it("設定の無効化に失敗した場合、設定の確認を促す", async () => {
+    mockUpdate.mockResolvedValue({ status: "systemError" });
+
+    await autoStaticOrder();
+
+    expect(mockSendMessage).toHaveBeenCalledWith(
+      expect.stringContaining("設定の更新に失敗しました")
     );
   });
 

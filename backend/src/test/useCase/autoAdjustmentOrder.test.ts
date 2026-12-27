@@ -62,6 +62,7 @@ describe("autoAdjustmentOrder", () => {
     (LineApiService as jest.Mock).mockImplementation(() => ({
       sendMessage: mockSendMessage,
     }));
+    mockUpdate.mockResolvedValue({ status: "success" });
     mockFetchTradingRuleList.mockResolvedValue({
       status: "success",
       ruleList: [
@@ -107,6 +108,17 @@ describe("autoAdjustmentOrder", () => {
       );
     }
   );
+
+  it("基準価格の更新に失敗した場合、設定の確認を促す", async () => {
+    mockOrder.mockResolvedValue({ status: "success" });
+    mockUpdate.mockResolvedValue({ status: "systemError" });
+
+    await autoAdjustmentOrder();
+
+    expect(mockSendMessage).toHaveBeenCalledWith(
+      expect.stringContaining("設定の更新に失敗しました")
+    );
+  });
 
   it("取引ルールが取得できない場合は注文しない", async () => {
     mockFetchTradingRuleList.mockResolvedValue({ status: "systemError" });

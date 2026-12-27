@@ -72,11 +72,11 @@ export default class CryptocurrencyStaticOrderService {
 
   async update(data: {
     id: number;
-    symbol: string;
-    targetPrice: number;
-    volume: number;
-    type: number;
-    isEnabled: number;
+    symbol?: string;
+    targetPrice?: number;
+    volume?: number;
+    type?: number;
+    isEnabled?: number;
   }) {
     try {
       await this.prisma.$transaction(async (tx) => {

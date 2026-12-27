@@ -32,13 +32,14 @@ export const OrderForm: React.FC<OrderFormProps> = ({ control, errors }) => {
             control={control}
             rules={{
               required: t("validation.required"),
-              min: { value: 1, message: t("validation.minValue") },
+              min: { value: 0.001, message: t("validation.minValue") },
             }}
             render={({ field }) => (
               <TextField
                 {...field}
                 label={t("basePriceLabel")}
                 type="number"
+                inputProps={{ step: 0.001 }}
                 fullWidth
                 error={!!errors.basePrice}
                 helperText={errors.basePrice?.message}

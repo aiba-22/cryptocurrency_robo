@@ -58,7 +58,7 @@
       "sellVolumeAdjustmentRateLabel": "数量率",
       "validation": {
         "required": "入力必須項目です",
-        "minValue": "1以上を入力してください"
+        "minValue": "0.001以上を入力してください"
       }
     },
     "systemError": "システムエラー"

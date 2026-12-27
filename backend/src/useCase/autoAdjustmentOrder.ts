@@ -52,12 +52,14 @@ export const autoAdjustmentOrder = async () => {
     size,
   });
 
+  let isSettingUpdateFailed = false;
   if (status === "success") {
-    await orderService.update({
+    const result = await orderService.update({
       id: orderConditions.id,
       symbol: orderConditions.symbol,
       basePrice: price,
     });
+    isSettingUpdateFailed = result.status !== "success";
   }
 
   const lineService = new LineService();
@@ -66,6 +68,13 @@ export const autoAdjustmentOrder = async () => {
 
   const lineApiService = new LineApiService(line);
   await lineApiService.sendMessage(
-    buildOrderMessage({ status, symbol, side, price, size })
+    buildOrderMessage({
+      status,
+      symbol,
+      side,
+      price,
+      size,
+      isSettingUpdateFailed,
+    })
   );
 };

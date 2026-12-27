@@ -25,7 +25,7 @@ model CryptocurrencyAdjustmentOrder {
   id                   Int      @id @default(autoincrement())
   userId               Int
   symbol               String   @db.VarChar(20)
-  basePrice            Int
+  basePrice            Decimal  @db.Decimal(15, 3)
   isEnabled            Int      @db.TinyInt
   buyPriceAdjustmentRate  Decimal @db.Decimal(3, 2)
   buyVolumeAdjustmentRate Decimal @db.Decimal(3, 2)

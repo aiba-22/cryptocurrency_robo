@@ -34,7 +34,7 @@ services:
     volumes:
       - ./backend:/usr/src/app
       - /usr/src/app/node_modules
-    command: ["npm", "run", "batch"]
+    command: sh -c "npm run prisma:generate && npm run batch"
 
     depends_on:
       - db

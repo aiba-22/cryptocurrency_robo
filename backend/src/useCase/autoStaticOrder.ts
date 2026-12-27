@@ -55,12 +55,30 @@ export const autoStaticOrder = async () => {
     size,
   });
 
+  // 条件を満たす間、同じ注文が繰り返されないように無効化する
+  const orderCondition = buyOrder ? buyOrderCondition : sellOrderConditions;
+  let isSettingUpdateFailed = false;
+  if (status === "success" && orderCondition) {
+    const result = await orderService.update({
+      id: orderCondition.id,
+      isEnabled: 0,
+    });
+    isSettingUpdateFailed = result.status !== "success";
+  }
+
   const lineService = new LineService();
   const line = await lineService.find();
   if (!line?.channelAccessToken || !line?.lineUserId) return;
 
   const lineApiService = new LineApiService(line);
   await lineApiService.sendMessage(
-    buildOrderMessage({ status, symbol, side, price, size })
+    buildOrderMessage({
+      status,
+      symbol,
+      side,
+      price,
+      size,
+      isSettingUpdateFailed,
+    })
   );
 };
