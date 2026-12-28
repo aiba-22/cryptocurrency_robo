@@ -29,7 +29,8 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:latest
+    # 新しいバージョンで一度開くとデータを元に戻せないため、バージョンを固定する
+    image: mysql:9.3.0
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: mydatabase
