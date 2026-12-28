@@ -71,17 +71,6 @@ export const Quail = ({ mood, size = 160 }: QuailProps) => {
       <ellipse cx="100" cy="171" rx="62" ry="5" fill={INK} opacity="0.12" />
       {!isSleeping && <Legs color={color.leg} />}
       <g className={styles.body}>
-        {mood === "work" && (
-          <g className={styles.ahoge}>
-            <path
-              transform="translate(24 8) scale(0.85)"
-              d="M130 30 C128 18 133 9 143 6 C139 13 140 21 142 29 Z M126 31 C121 24 121 17 125 12 C126 19 129 25 134 30 Z"
-              fill="#8A6A55"
-              stroke={INK}
-              strokeWidth="2.5"
-            />
-          </g>
-        )}
         <path d={BODY} fill={color.base} />
         <g clipPath={`url(#${clipId})`}>
           <Markings mood={mood} />

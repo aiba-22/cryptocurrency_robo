@@ -13,10 +13,6 @@
   .work .legBack {
     animation: lift 0.7s ease-in-out -0.35s infinite;
   }
-  .ahoge {
-    animation: sway 1.4s ease-in-out infinite;
-    transform-origin: 138px 33px;
-  }
   .sleep .body {
     animation: breathe 3.2s ease-in-out infinite;
     transform-origin: 98px 158px;
@@ -34,11 +30,6 @@
 @keyframes lift {
   50% {
     transform: translate(3px, -5px);
-  }
-}
-@keyframes sway {
-  50% {
-    transform: rotate(8deg);
   }
 }
 @keyframes breathe {
