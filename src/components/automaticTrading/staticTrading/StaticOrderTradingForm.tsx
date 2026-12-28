@@ -7,12 +7,17 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  Stack,
+  Typography,
 } from "@mui/material";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { useTranslation } from "react-i18next";
-import { saveStaticOrderList } from "@/app/automaticTrading/actions";
+import {
+  disableTradingMethod,
+  saveStaticOrderList,
+} from "@/app/automaticTrading/actions";
 import type { Rates } from "@/server/data/rates";
 import {
   IS_ENABLED,
@@ -32,6 +37,7 @@ import { callAction } from "../../callAction";
 import { Rate } from "../../Rate";
 import { Snackbar } from "../../SnackBar";
 import ToggleOrderSwitch from "../ToggleOrderSwitch";
+import { TradingMethodStatus, useTradingMethod } from "../TradingMethod";
 
 type Conditions = {
   targetPrice?: number;
@@ -54,7 +60,7 @@ export const StaticOrderTradingForm = ({
   orderList,
   rates,
 }: StaticOrderTradingFormProps) => {
-  const { t } = useTranslation("translation", {
+  const { t, i18n } = useTranslation("translation", {
     keyPrefix: "repeatTrading",
   });
 
@@ -63,8 +69,10 @@ export const StaticOrderTradingForm = ({
   const {
     control,
     handleSubmit,
+    reset,
+    setValue,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<CryptocurrencyStaticOrderForm>({
     defaultValues: {
       symbol: CRYPTOCURRENCY.BTC,
@@ -83,114 +91,144 @@ export const StaticOrderTradingForm = ({
     values: mapOrderListToFormValues(orderList),
   });
 
-  const isBuyEnabled = watch("buy.isEnabled");
-  const isSellEnabled = watch("sell.isEnabled");
+  const isBuyOn = watch("buy.isEnabled") === IS_ENABLED.TRUE;
+  const isSellOn = watch("sell.isEnabled") === IS_ENABLED.TRUE;
+  const isOn = isBuyOn || isSellOn;
+  const isSavedOn = orderList.some(
+    ({ isEnabled }) => isEnabled === IS_ENABLED.TRUE
+  );
   const symbol = watch("symbol");
+
+  const select = useTradingMethod("static", {
+    turnOff: () => {
+      setValue("buy.isEnabled", IS_ENABLED.FALSE);
+      setValue("sell.isEnabled", IS_ENABLED.FALSE);
+    },
+    restore: () => reset(),
+  });
 
   const onSubmit = async (form: CryptocurrencyStaticOrderForm) => {
     const status = await callAction(() =>
-      saveStaticOrderList(mapFormToOrderList(form))
+      isOn
+        ? saveStaticOrderList(mapFormToOrderList(form))
+        : disableTradingMethod("static")
     );
-    setSnackBarMessage(t(`save.${status}`, { defaultValue: t("systemError") }));
+    setSnackBarMessage(
+      !isOn && status === "success"
+        ? i18n.t("automaticTrading.disabled")
+        : t(`save.${status}`, { defaultValue: t("systemError") })
+    );
   };
 
   return (
     <>
+      <Stack spacing={1} alignItems="flex-start" sx={{ mb: 1 }}>
+        <TradingMethodStatus
+          isOn={isOn}
+          isSavedOn={isSavedOn}
+          isDirty={isDirty}
+        />
+        <Typography color="textSecondary">{t("description")}</Typography>
+      </Stack>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Box mb={2}>
-          <Controller
-            name="symbol"
-            control={control}
-            rules={{ required: t("validation.selectCurrency") }}
-            render={({ field }) => (
-              <FormControl fullWidth>
-                <InputLabel id="static-symbol-label">
-                  {t("form.symbolLabel")}
-                </InputLabel>
-                <Select
-                  {...field}
-                  labelId="static-symbol-label"
-                  label={t("form.symbolLabel")}
-                >
-                  {CRYPTOCURRENCY_LIST.map((cryptocurrency) => (
-                    <MenuItem key={cryptocurrency} value={cryptocurrency}>
-                      {cryptocurrency.toUpperCase()}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-          />
-        </Box>
-        <Box mb={2}>
+        {isOn && (
+          <Box mt={2} mb={1}>
+            <Controller
+              name="symbol"
+              control={control}
+              rules={{ required: t("validation.selectCurrency") }}
+              render={({ field }) => (
+                <FormControl fullWidth>
+                  <InputLabel id="static-symbol-label">
+                    {t("form.symbolLabel")}
+                  </InputLabel>
+                  <Select
+                    {...field}
+                    labelId="static-symbol-label"
+                    label={t("form.symbolLabel")}
+                  >
+                    {CRYPTOCURRENCY_LIST.map((cryptocurrency) => (
+                      <MenuItem key={cryptocurrency} value={cryptocurrency}>
+                        {cryptocurrency.toUpperCase()}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
+            />
+          </Box>
+        )}
+        <Stack>
           <Controller
             name="buy.isEnabled"
             control={control}
             render={({ field }) => (
               <ToggleOrderSwitch
-                field={field}
+                field={{
+                  value: field.value,
+                  onChange: (value) => {
+                    field.onChange(value);
+                    select(value === IS_ENABLED.TRUE || isSellOn);
+                  },
+                }}
                 label={t("form.buySwitchLabel")}
               />
             )}
           />
-        </Box>
-        <Box
-          mb={2}
-          sx={{
-            opacity: isBuyEnabled === IS_ENABLED.TRUE ? 1 : 0.5,
-            pointerEvents: isBuyEnabled === IS_ENABLED.TRUE ? "auto" : "none",
-          }}
-        >
-          <OrderForm
-            control={control}
-            targetPriceField="buy.targetPrice"
-            volumeField="buy.volume"
-            priceErrorMessage={errors?.buy?.targetPrice?.message}
-            volumeErrorMessage={errors?.buy?.volume?.message}
-          />
-        </Box>
-
-        <Box mb={2} mt={4}>
+          {isBuyOn && (
+            <Box mt={1} mb={2}>
+              <OrderForm
+                control={control}
+                targetPriceField="buy.targetPrice"
+                volumeField="buy.volume"
+                priceErrorMessage={errors?.buy?.targetPrice?.message}
+                volumeErrorMessage={errors?.buy?.volume?.message}
+              />
+            </Box>
+          )}
           <Controller
             name="sell.isEnabled"
             control={control}
             render={({ field }) => (
               <ToggleOrderSwitch
-                field={field}
+                field={{
+                  value: field.value,
+                  onChange: (value) => {
+                    field.onChange(value);
+                    select(value === IS_ENABLED.TRUE || isBuyOn);
+                  },
+                }}
                 label={t("form.sellSwitchLabel")}
               />
             )}
           />
-        </Box>
-        <Box
-          mb={2}
-          sx={{
-            opacity: isSellEnabled === IS_ENABLED.TRUE ? 1 : 0.5,
-            pointerEvents: isSellEnabled === IS_ENABLED.TRUE ? "auto" : "none",
-          }}
-        >
-          <OrderForm
-            control={control}
-            targetPriceField="sell.targetPrice"
-            volumeField="sell.volume"
-            priceErrorMessage={errors?.sell?.targetPrice?.message}
-            volumeErrorMessage={errors?.sell?.volume?.message}
-          />
-        </Box>
-
-        <Box mt={4} display="flex" justifyContent="flex-end">
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            variant="contained"
-            color="primary"
-          >
-            {t("form.saveButton")}
-          </Button>
-        </Box>
+          {isSellOn && (
+            <Box mt={1} mb={2}>
+              <OrderForm
+                control={control}
+                targetPriceField="sell.targetPrice"
+                volumeField="sell.volume"
+                priceErrorMessage={errors?.sell?.targetPrice?.message}
+                volumeErrorMessage={errors?.sell?.volume?.message}
+              />
+            </Box>
+          )}
+        </Stack>
+        {(isOn || isSavedOn) && (
+          <Box mt={4} display="flex" justifyContent="flex-end">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              variant="contained"
+              color="primary"
+            >
+              {t("form.saveButton")}
+            </Button>
+          </Box>
+        )}
       </form>
       {snackBarMessage && <Snackbar message={snackBarMessage} />}
-      <Rate symbol={symbol} rates={rates} />
+      {isOn && <Rate symbol={symbol} rates={rates} />}
     </>
   );
 };

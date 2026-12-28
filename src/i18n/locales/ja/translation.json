@@ -1,13 +1,23 @@
 {
   "automaticTrading": {
-    "title": "自動取引設定"
+    "title": "自動取引設定",
+    "notice": "使える方法は1つだけです。1つをオンにして保存すると、ほかの方法はオフになります。",
+    "multiple": "複数の方法がオンになっています。使う方法を保存し直すと、ほかの方法はオフになります。",
+    "disabled": "オフにしました。",
+    "status": {
+      "on": "オン",
+      "off": "オフ",
+      "willBeOn": "まだオフです（保存するとオンになります）",
+      "willBeOff": "まだオンです（保存するとオフになります）",
+      "unsaved": "オン（変更はまだ保存していません）"
+    }
   },
   "repeatTrading": {
     "title": "定量トレード",
     "form": {
       "symbolLabel": "対象通貨",
-      "buySwitchLabel": "買い注文を設定",
-      "sellSwitchLabel": "売り注文を設定",
+      "buySwitchLabel": "買い注文をする",
+      "sellSwitchLabel": "売り注文をする",
       "saveButton": "保存"
     },
     "validation": {
@@ -28,13 +38,14 @@
         "minValue": "0以上を入力してください"
       }
     },
-    "systemError": "システムエラー"
+    "systemError": "システムエラー",
+    "description": "決めた価格になったら、決めた数量を1回だけ売買します。"
   },
   "adjustmentTrading": {
     "title": "可変トレード",
     "form": {
       "symbolLabel": "対象通貨",
-      "enableSwitchLabel": "注文を設定",
+      "enableSwitchLabel": "この方法で注文する",
       "saveButton": "保存"
     },
     "validation": {
@@ -59,6 +70,52 @@
         "required": "入力必須項目です",
         "minValue": "0.001以上を入力してください"
       }
+    },
+    "systemError": "システムエラー",
+    "description": "基準価格から決めた割合だけ動いたら売買します。"
+  },
+  "candleTrading": {
+    "title": "ローソク足トレード",
+    "description": "選んだ足の直近20本の値動きから、買値と売値を計算し直しながら売買します。買ったときの支払額（手数料込み）を下回る価格では売りません。",
+    "form": {
+      "symbolLabel": "対象通貨",
+      "intervalLabel": "ローソク足",
+      "budgetLabel": "1回の購入額（円）",
+      "enableSwitchLabel": "この方法で注文する",
+      "saveButton": "保存",
+      "clearButton": "買った記録を消す",
+      "clearConfirm": "買った記録を消して、注文を無効にします。GMOコインにある通貨は売られません。よろしいですか？"
+    },
+    "interval": {
+      "1hour": "1時間足",
+      "4hour": "4時間足",
+      "1day": "1日足",
+      "1week": "1週足",
+      "1month": "1か月足"
+    },
+    "validation": {
+      "required": "入力必須項目です",
+      "budget": "1以上の整数を入力してください"
+    },
+    "status": {
+      "title": "いまの判断（{{symbol}}・{{interval}}）",
+      "buyPrice": "この価格以下で買う",
+      "sellPrice": "この価格以上で売る",
+      "breakEvenPrice": "損をしない最低価格",
+      "positionSize": "買って持っている数量",
+      "none": "なし",
+      "pending": "前回の注文の結果を確認中です。確認できるまで次の注文は出しません。",
+      "budgetTooSmall": "購入額が最小注文数量に足りません。いまの買値では{{minBudget}}円以上が必要です。",
+      "unavailable": "買値と売値を計算できませんでした。取り扱いのない通貨か、ローソク足が20本に足りない可能性があります。",
+      "heldWhileOff": "この方法で買った {{size}} {{symbol}} が残っています。オフの間は売りません。"
+    },
+    "save": {
+      "success": "保存に成功しました。",
+      "positionHeld": "買った通貨を売り切るまで、対象通貨は変更できません。"
+    },
+    "clear": {
+      "success": "買った記録を消しました。",
+      "orderPending": "注文の結果を確認中のため、記録を消せませんでした。"
     },
     "systemError": "システムエラー"
   },
@@ -150,7 +207,8 @@
       "sleeping": "有効な注文がないから、お昼寝中。注文を有効にして保存すると出稼ぎに行くよ。",
       "buy": "定量トレードの買い",
       "sell": "定量トレードの売り",
-      "adjustment": "可変トレード"
+      "adjustment": "可変トレード",
+      "candle": "ローソク足トレード"
     },
     "setting": {
       "title": "各種設定",

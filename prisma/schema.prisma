@@ -74,3 +74,20 @@ model XAccount {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 }
+
+model CryptocurrencyCandleOrder {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @unique
+  symbol         String    @db.VarChar(20)
+  candleInterval String    @db.VarChar(10)
+  budget         Int
+  isEnabled      Int       @default(0) @db.TinyInt
+  // この方法で買った分だけの数量と、手数料を含む支払額
+  positionSize   Decimal   @default(0) @db.Decimal(24, 8)
+  positionCost   Decimal   @default(0) @db.Decimal(24, 8)
+  // 結果をまだ確認できていない注文
+  pendingOrderId String?   @db.VarChar(36)
+  pendingAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

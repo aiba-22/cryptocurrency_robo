@@ -94,6 +94,9 @@ describe("画面用のデータ取得", () => {
       settings.getAdjustmentOrder,
       settings.listStaticOrder,
       settings.getXStatus,
+      settings.getCandleOrder,
+      () =>
+        settings.getCandlePrices({ symbol: "BTC", candleInterval: "1hour" }),
       settings.getXClientId,
     ]) {
       await expect(read()).rejects.toThrow("Forbidden");
