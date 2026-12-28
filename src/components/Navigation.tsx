@@ -9,6 +9,7 @@ const PAGES = [
   { href: "/priceAlert", label: "価格アラート" },
   { href: "/automaticTrading", label: "自動取引" },
   { href: "/setting", label: "各種設定" },
+  { href: "/guide", label: "使い方" },
 ];
 
 export const Navigation = () => {
