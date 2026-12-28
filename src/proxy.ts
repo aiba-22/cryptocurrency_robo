@@ -1,12 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isLocalHost } from "./server/localHost";
 
-const ALLOWED_HOSTNAMES = ["localhost", "127.0.0.1"];
-
-// ログイン機能がないため、ブラウザで開いた他のサイトからAPIを操作されるのを防ぐ
+// ログイン機能がないため、ブラウザで開いた他のサイトから操作されるのを防ぐ
 export const proxy = (request: NextRequest) => {
-  const host = request.headers.get("host") ?? "";
-  // 外部ドメインを127.0.0.1に向ける攻撃（DNSリバインディング）を防ぐ
-  if (!ALLOWED_HOSTNAMES.includes(host.replace(/:\d+$/, ""))) return forbidden();
+  const host = request.headers.get("host");
+  if (!isLocalHost(host)) return forbidden();
 
   const isReadOnly = request.method === "GET" || request.method === "HEAD";
   const isSameOrigin = request.headers.get("origin") === `http://${host}`;
@@ -18,4 +16,5 @@ export const proxy = (request: NextRequest) => {
 const forbidden = () =>
   NextResponse.json({ status: "forbidden" }, { status: 403 });
 
-export const config = { matcher: "/api/:path*" };
+// 画面にも設定内容が含まれるため、静的ファイル以外のすべてを対象にする
+export const config = { matcher: "/((?!_next/static|_next/image).*)" };

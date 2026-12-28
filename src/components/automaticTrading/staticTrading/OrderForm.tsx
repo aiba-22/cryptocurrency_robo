@@ -38,6 +38,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({
           render={({ field }) => (
             <TextField
               {...field}
+              value={field.value ?? ""}
               label={t("priceLabel")}
               type="number"
               fullWidth
@@ -62,7 +63,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({
           render={({ field }) => (
             <TextField
               {...field}
-              value={field.value}
+              value={field.value ?? ""}
               label={t("volumeLabel")}
               type="number"
               fullWidth

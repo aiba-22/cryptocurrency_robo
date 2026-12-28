@@ -1,10 +1,13 @@
 import { FormControlLabel, Switch } from "@mui/material";
-import { IS_ENABLED } from "../../feature/automaticTrading/constants";
+import {
+  IS_ENABLED,
+  type IsEnabled,
+} from "../../feature/automaticTrading/constants";
 
 type ToggleOrderSwitchProps = {
   field: {
-    value: number;
-    onChange: (value: number) => void;
+    value: IsEnabled;
+    onChange: (value: IsEnabled) => void;
   };
   label: string;
 };

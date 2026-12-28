@@ -4,7 +4,9 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { Navigation } from "../components/Navigation";
 import { Providers } from "./providers";
 
-export const metadata: Metadata = { title: "cryptocurrencyRobo" };
+export const metadata: Metadata = {
+  title: { default: "cryptocurrencyRobo", template: "%s | cryptocurrencyRobo" },
+};
 
 export default function RootLayout({
   children,

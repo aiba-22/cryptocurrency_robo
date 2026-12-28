@@ -22,12 +22,6 @@ export default class GmoService {
     };
   }
 
-  // 画面に返すのは設定済みかどうかだけにし、キーやトークンは返さない
-  async findSettingStatus() {
-    const account = await this.find();
-    return account && { id: account.id, isConfigured: true };
-  }
-
   async create({ apiKey, secretKey }: { apiKey: string; secretKey: string }) {
     try {
       await this.prisma.$transaction(async (tx) => {

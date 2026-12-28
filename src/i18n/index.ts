@@ -1,18 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import translationJa from "./locales/ja/translation.json";
-import translationEn from "./locales/en/translation.json";
+import { i18nConfig } from "./config";
 
-i18n.use(initReactI18next).init({
-  lng: "ja",
-  fallbackLng: "ja",
-  interpolation: {
-    escapeValue: false,
-  },
-  resources: {
-    ja: { translation: translationJa },
-    en: { translation: translationEn },
-  },
-});
+i18n.use(initReactI18next).init(i18nConfig);
 
 export default i18n;

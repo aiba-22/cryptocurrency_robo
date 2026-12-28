@@ -66,15 +66,16 @@
 ##  使用技術
 
 - Next.js（App Router）/ React / TypeScript
-- MUI / TanStack Query / React Hook Form
+- MUI / React Hook Form
 - Prisma / MySQL
 - node-cron（自動売買・価格アラートのバッチ）
 
 ## 構成
 
-- `src/app`: 画面とAPI（Route Handlers）
-- `src/components`, `src/feature`, `src/apiClients`: 画面側の処理
-- `src/server`: DBアクセス、GMO・LINEとの連携、売買の処理
+- `src/app`: 画面。サーバー側でDBを読んで表示し、保存は各画面の`actions.ts`（Server Actions）で行う
+- `src/components`, `src/feature`: 入力フォームなど、ブラウザで動く処理
+- `src/server/data`: 画面からのDBアクセスの窓口。キーやトークンはここから外に出さない
+- `src/server`: DBアクセス、GMO・LINEとの連携、売買の処理（画面とバッチで共用）
 - `src/batch.ts`: バッチ。二重注文を防ぐため、Next.jsとは別のプロセスで1つだけ動かす
 
 ログイン機能がないため、ローカル専用です。`localhost` 以外からのアクセスは拒否します。
@@ -92,6 +93,10 @@ docker compose up -d --build
 バッチも同時に起動し、有効な売買設定があれば実際に注文します。画面だけを起動する場合は次のコマンドを使います。
 
 docker compose up -d --build web
+
+ソースを変更したときは、同じコマンドで作り直すと反映されます。変更をすぐ反映しながら開発する場合は次のコマンドを使います。
+
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build web
 
 自動売買だけを止める場合は次のコマンドを使います。
 

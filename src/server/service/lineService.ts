@@ -22,12 +22,6 @@ export default class LineService {
     };
   }
 
-  // 画面に返すのは設定済みかどうかだけにし、キーやトークンは返さない
-  async findSettingStatus() {
-    const account = await this.find();
-    return account && { id: account.id, isConfigured: true };
-  }
-
   async create({
     channelAccessToken,
     lineUserId,

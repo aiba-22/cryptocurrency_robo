@@ -64,56 +64,18 @@ export const OrderForm: React.FC<OrderFormProps> = ({ control, errors }) => {
         </Grid>
 
         <Grid item xs={6}>
-          <Controller
-            name={"buyPriceAdjustmentRate"}
+          <PercentSelect
+            name="buyPriceAdjustmentRate"
             control={control}
-            rules={{ required: t("validation.required") }}
-            render={({ field }) => (
-              <FormControl fullWidth error={!!errors.buyPriceAdjustmentRate}>
-                <InputLabel>{t("buyPriceAdjustmentRateLabel")}</InputLabel>
-                <Select
-                  value={(field.value ?? 0) * 100}
-                  label={t("buyPriceAdjustmentRateLabel")}
-                  onChange={(e) => field.onChange(Number(e.target.value) / 100)}
-                >
-                  {percentOptions.map((p) => (
-                    <MenuItem key={p} value={p}>
-                      {p}%
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText>
-                  {errors.buyPriceAdjustmentRate?.message}
-                </FormHelperText>
-              </FormControl>
-            )}
+            errors={errors}
           />
         </Grid>
 
         <Grid item xs={6}>
-          <Controller
-            name={"buyVolumeAdjustmentRate"}
+          <PercentSelect
+            name="buyVolumeAdjustmentRate"
             control={control}
-            rules={{ required: t("validation.required") }}
-            render={({ field }) => (
-              <FormControl fullWidth error={!!errors.buyVolumeAdjustmentRate}>
-                <InputLabel>{t("buyVolumeAdjustmentRateLabel")}</InputLabel>
-                <Select
-                  value={(field.value ?? 0) * 100}
-                  label={t("buyVolumeAdjustmentRateLabel")}
-                  onChange={(e) => field.onChange(Number(e.target.value) / 100)}
-                >
-                  {percentOptions.map((p) => (
-                    <MenuItem key={p} value={p}>
-                      {p}%
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText>
-                  {errors.buyVolumeAdjustmentRate?.message}
-                </FormHelperText>
-              </FormControl>
-            )}
+            errors={errors}
           />
         </Grid>
 
@@ -127,59 +89,62 @@ export const OrderForm: React.FC<OrderFormProps> = ({ control, errors }) => {
         </Grid>
 
         <Grid item xs={6}>
-          <Controller
-            name={"sellPriceAdjustmentRate"}
+          <PercentSelect
+            name="sellPriceAdjustmentRate"
             control={control}
-            rules={{ required: t("validation.required") }}
-            render={({ field }) => (
-              <FormControl fullWidth error={!!errors.sellPriceAdjustmentRate}>
-                <InputLabel>{t("sellPriceAdjustmentRateLabel")}</InputLabel>
-                <Select
-                  value={(field.value ?? 0) * 100}
-                  label={t("sellPriceAdjustmentRateLabel")}
-                  onChange={(e) => field.onChange(Number(e.target.value) / 100)}
-                >
-                  {percentOptions.map((p) => (
-                    <MenuItem key={p} value={p}>
-                      {p}%
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText>
-                  {errors.sellPriceAdjustmentRate?.message}
-                </FormHelperText>
-              </FormControl>
-            )}
+            errors={errors}
           />
         </Grid>
 
         <Grid item xs={6}>
-          <Controller
-            name={"sellVolumeAdjustmentRate"}
+          <PercentSelect
+            name="sellVolumeAdjustmentRate"
             control={control}
-            rules={{ required: t("validation.required") }}
-            render={({ field }) => (
-              <FormControl fullWidth error={!!errors.sellVolumeAdjustmentRate}>
-                <InputLabel>{t("sellVolumeAdjustmentRateLabel")}</InputLabel>
-                <Select
-                  value={(field.value ?? 0) * 100}
-                  label={t("sellVolumeAdjustmentRateLabel")}
-                  onChange={(e) => field.onChange(Number(e.target.value) / 100)}
-                >
-                  {percentOptions.map((p) => (
-                    <MenuItem key={p} value={p}>
-                      {p}%
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText>
-                  {errors.sellVolumeAdjustmentRate?.message}
-                </FormHelperText>
-              </FormControl>
-            )}
+            errors={errors}
           />
         </Grid>
       </Grid>
     </>
+  );
+};
+
+type PercentSelectProps = OrderFormProps & {
+  name:
+    | "buyPriceAdjustmentRate"
+    | "buyVolumeAdjustmentRate"
+    | "sellPriceAdjustmentRate"
+    | "sellVolumeAdjustmentRate";
+};
+
+const PercentSelect = ({ name, control, errors }: PercentSelectProps) => {
+  const { t } = useTranslation("translation", {
+    keyPrefix: "adjustmentTrading.orderForm",
+  });
+  const label = t(`${name}Label`);
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={{ required: t("validation.required") }}
+      render={({ field }) => (
+        <FormControl fullWidth error={!!errors[name]}>
+          <InputLabel>{label}</InputLabel>
+          <Select
+            // 0.07 * 100 が 7.000000000000001 になり選択肢と一致しないのを防ぐ
+            value={field.value ? Math.round(field.value * 100) : ""}
+            label={label}
+            onChange={(e) => field.onChange(Number(e.target.value) / 100)}
+          >
+            {percentOptions.map((p) => (
+              <MenuItem key={p} value={p}>
+                {p}%
+              </MenuItem>
+            ))}
+          </Select>
+          <FormHelperText>{errors[name]?.message}</FormHelperText>
+        </FormControl>
+      )}
+    />
   );
 };

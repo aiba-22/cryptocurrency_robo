@@ -3,15 +3,10 @@ x-app: &app
   image: cryptocurrency-robo-app
   environment: &app-environment
     DATABASE_URL: mysql://root:password@db:3306/mydatabase
-  volumes:
-    - .:/usr/src/app
-    - /usr/src/app/node_modules
-    - /usr/src/app/.next
 
 services:
   web:
     <<: *app
-    command: sh -c "npm run prisma:generate && npm run dev"
     ports:
       - 127.0.0.1:3000:3000
     depends_on:
@@ -21,7 +16,7 @@ services:
   # 二重注文を防ぐため、複数起動しないこと
   batch:
     <<: *app
-    command: sh -c "npm run prisma:generate && npm run batch"
+    command: npm run batch
     depends_on:
       migrate:
         condition: service_completed_successfully
