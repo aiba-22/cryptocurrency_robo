@@ -112,6 +112,9 @@ describe("autoCandleOrder", () => {
     expect(notifyOrder).toHaveBeenCalledWith(
       expect.objectContaining({ side: "BUY", price: 1100, size: 0.8 })
     );
+    expect((notifyOrder as jest.Mock).mock.calls[0][0]).not.toHaveProperty(
+      "profit"
+    );
   });
 
   it("売値以上になったら売り、一部だけ売れた場合は残りの支払額を引き継ぐ", async () => {
@@ -128,6 +131,10 @@ describe("autoCandleOrder", () => {
       size: 0.4,
       cost: 480,
     });
+    // 190円の売却額から、手数料1円と、売れた分の支払額120円を引く
+    expect(notifyOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ side: "SELL", profit: 69 })
+    );
   });
 
   it("結果のわからない注文がある間は、結果の確認だけを行う", async () => {

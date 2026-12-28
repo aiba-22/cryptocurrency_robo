@@ -23,6 +23,16 @@ describe("postQuailDiary", () => {
     ]);
   });
 
+  it.each([
+    [1234.9, "BTCを売って1,234円稼いできたっぴ！"],
+    [0.9, "BTCを売って稼いできたっぴ！"],
+    [-5, "BTCを売って稼いできたっぴ！"],
+  ])("稼いだ額が%p円なら、円未満を切り捨てて書く", async (profit, text) => {
+    find.mockResolvedValue({ isEnabled: true });
+    await postQuailDiary("BTC", profit);
+    expect(post).toHaveBeenCalledWith(expect.stringContaining(text));
+  });
+
   it.each([undefined, { isEnabled: false }])(
     "設定が%pなら投稿しない",
     async (account) => {

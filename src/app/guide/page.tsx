@@ -157,7 +157,7 @@ export default function Page() {
             </TableBody>
           </Table>
           <Typography color="textSecondary" sx={{ mt: 2 }}>
-            Xには通貨と日時だけを載せます。価格と数量は載せません。最初はオフなので、使うときは各種設定でオンにしてください。
+            Xには通貨と日時を載せます。ローソク足トレードでは、手数料を引いて稼いだ額も載せます。価格と数量は載せません。最初はオフなので、使うときは各種設定でオンにしてください。
           </Typography>
         </Panel>
 

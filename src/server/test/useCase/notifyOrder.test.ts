@@ -17,11 +17,11 @@ const sell = {
 describe("notifyOrder", () => {
   beforeEach(() => jest.resetAllMocks());
 
-  it("成功した売り注文は、LINEに送った後、通貨だけを渡して日記に書く", async () => {
-    await notifyOrder(sell);
+  it("成功した売り注文は、LINEに送った後、通貨と稼いだ額だけを渡して日記に書く", async () => {
+    await notifyOrder({ ...sell, profit: 69 });
 
     expect(sendLineNotification).toHaveBeenCalledTimes(1);
-    expect((postQuailDiary as jest.Mock).mock.calls).toEqual([["BTC"]]);
+    expect((postQuailDiary as jest.Mock).mock.calls).toEqual([["BTC", 69]]);
   });
 
   it.each([{ side: "BUY" }, { status: "failure" }, { status: "systemError" }])(

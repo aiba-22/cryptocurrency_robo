@@ -193,9 +193,18 @@ const settleOrder = async ({
     price: Number((amount / size).toFixed(3)),
     size,
     isSettingUpdateFailed: false,
+    ...(side === ORDER_SIDE.SELL && {
+      profit: calculateProfit(order.position, result.execution),
+    }),
   });
   return true;
 };
+
+// 一部だけ売れた場合は、売れた分の支払額と比べる
+const calculateProfit = (
+  position: CandleOrder["position"],
+  { size, amount, fee }: { size: number; amount: number; fee: number }
+) => amount - fee - (position.cost * size) / position.size;
 
 const applyExecution = (
   position: CandleOrder["position"],
