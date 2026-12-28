@@ -156,5 +156,46 @@
       "title": "各種設定",
       "message": "稼ぎに行くにはGMOのキー、お便りを届けるにはLINEのトークンが必要だよ。"
     }
+  },
+  "x": {
+    "title": "X（出稼ぎウズラ日記）",
+    "description": "売り注文が成功したときに、通貨と日時をXに投稿します。価格と数量は載せません。買い注文と失敗のお知らせは、LINEにだけ届きます。",
+    "form": {
+      "enableSwitchLabel": "稼いだらXに投稿する",
+      "configured": "クライアントは設定済みです。変更すると、もう一度連携が必要です。",
+      "connected": "Xと連携済みです。",
+      "clientIdLabel": "クライアントID",
+      "clientSecretLabel": "クライアントシークレット",
+      "saveButton": "保存",
+      "connectButton": "Xと連携する",
+      "reconnectButton": "連携し直す",
+      "testButton": "テスト投稿",
+      "testConfirm": "Xに実際に投稿され、料金がかかることがあります。投稿しますか？",
+      "testMessage": "【出稼ぎウズラ日記】\n出稼ぎの準備ができたよ！"
+    },
+    "validation": {
+      "required": "入力必須項目です"
+    },
+    "save": {
+      "success": "保存に成功しました"
+    },
+    "enable": {
+      "success": "Xへの投稿を有効にしました"
+    },
+    "disable": {
+      "success": "Xへの投稿を停止しました"
+    },
+    "post": {
+      "success": "Xに投稿しました",
+      "unauthorized": "投稿できませんでした。Xと連携し直してください。",
+      "noCredit": "投稿できませんでした。X APIの残高を確認してください。",
+      "forbidden": "投稿できませんでした。Xアプリの権限が「Read and write」か確認し、連携し直してください。",
+      "tooManyRequests": "投稿の上限に達しました。時間をおいて試してください。"
+    },
+    "systemError": "システムエラー",
+    "connect": {
+      "connected": "Xと連携しました。投稿するには、スイッチをオンにしてください。",
+      "failed": "Xと連携できませんでした。クライアントの設定とコールバックURLを確認して、もう一度試してください。"
+    }
   }
 }

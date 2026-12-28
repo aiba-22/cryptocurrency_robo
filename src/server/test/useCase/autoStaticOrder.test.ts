@@ -11,6 +11,7 @@ jest.mock("../../service/gmoService");
 jest.mock("../../service/gmoApiService");
 jest.mock("../../service/lineService");
 jest.mock("../../service/lineApiService");
+jest.mock("../../useCase/postQuailDiary");
 
 const buyCondition = {
   id: 1,

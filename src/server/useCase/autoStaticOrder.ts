@@ -1,11 +1,9 @@
 import { ORDER_TYPE } from "../service/constants";
 import GmoService from "../service/gmoService";
 import GmoApiService from "../service/gmoApiService";
-import LineService from "../service/lineService";
-import LineApiService from "../service/lineApiService";
 import CryptocurrencyStaticOrderService from "../service/cryptocurrencyStaticOrderService";
 import { OrderBuilderService } from "../service/orderBuilderService";
-import { buildOrderMessage } from "./buildOrderMessage";
+import { notifyOrder } from "./notifyOrder";
 
 export const autoStaticOrder = async () => {
   const gmoService = new GmoService();
@@ -66,19 +64,12 @@ export const autoStaticOrder = async () => {
     isSettingUpdateFailed = result.status !== "success";
   }
 
-  const lineService = new LineService();
-  const line = await lineService.find();
-  if (!line?.channelAccessToken || !line?.lineUserId) return;
-
-  const lineApiService = new LineApiService(line);
-  await lineApiService.sendMessage(
-    buildOrderMessage({
-      status,
-      symbol,
-      side,
-      price,
-      size,
-      isSettingUpdateFailed,
-    })
-  );
+  await notifyOrder({
+    status,
+    symbol,
+    side,
+    price,
+    size,
+    isSettingUpdateFailed,
+  });
 };

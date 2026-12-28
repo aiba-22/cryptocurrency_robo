@@ -7,6 +7,7 @@ import GmoApiService from "../../service/gmoApiService";
 import GmoService from "../../service/gmoService";
 import LineService from "../../service/lineService";
 import PriceAlertService from "../../service/priceAlertService";
+import XService from "../../service/xService";
 
 jest.mock("next/headers", () => ({ headers: jest.fn() }));
 
@@ -29,6 +30,28 @@ describe("画面用のデータ取得", () => {
 
     expect(await settings.isGmoConfigured()).toBe(true);
     expect(await settings.isLineConfigured()).toBe(true);
+  });
+
+  it("Xは設定済みかどうかと有効かどうかだけを返す", async () => {
+    const find = jest.spyOn(XService.prototype, "find").mockResolvedValue({
+      id: 1,
+      clientId: "a",
+      clientSecret: "b",
+      isConnected: true,
+      isEnabled: true,
+    });
+    expect(await settings.getXStatus()).toEqual({
+      isConfigured: true,
+      isConnected: true,
+      isEnabled: true,
+    });
+
+    find.mockResolvedValue(undefined);
+    expect(await settings.getXStatus()).toEqual({
+      isConfigured: false,
+      isConnected: false,
+      isEnabled: false,
+    });
   });
 
   it("設定がない場合を扱える", async () => {
@@ -70,6 +93,8 @@ describe("画面用のデータ取得", () => {
       settings.getPriceAlert,
       settings.getAdjustmentOrder,
       settings.listStaticOrder,
+      settings.getXStatus,
+      settings.getXClientId,
     ]) {
       await expect(read()).rejects.toThrow("Forbidden");
     }

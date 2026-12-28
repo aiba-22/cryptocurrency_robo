@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { saveGmoSchema } from "../schema/gmoSchema";
 import type { saveLineSchema } from "../schema/lineSchema";
 import { savePriceAlertSchema } from "../schema/priceAlertSchema";
+import type { saveXSchema, switchXSchema } from "../schema/xSchema";
 import type { saveCryptocurrencyAdjustmentOrderSchema } from "../schema/cryptocurrencyAdjustmentOrderSchema";
 import type { saveCryptocurrencyStaticOrderListSchema } from "../schema/cryptocurrencyStaticOrderSchema";
 import CryptocurrencyAdjustmentOrderService from "../service/cryptocurrencyAdjustmentOrderService";
@@ -10,6 +11,8 @@ import CryptocurrencyStaticOrderService from "../service/cryptocurrencyStaticOrd
 import GmoService from "../service/gmoService";
 import LineService from "../service/lineService";
 import PriceAlertService from "../service/priceAlertService";
+import { exchangeCode } from "../service/xApiService";
+import XService from "../service/xService";
 import { sendLineNotification } from "../useCase/sendLineNotification";
 import { verifyAccess } from "./access";
 
@@ -115,4 +118,56 @@ export const saveLine = async (account: z.output<typeof saveLineSchema>) => {
 export const notifyLine = async (message: string) => {
   await verifyAccess();
   return sendLineNotification(message);
+};
+
+export const getXStatus = async () => {
+  await verifyAccess();
+  const account = await new XService().find();
+  return {
+    isConfigured: !!account,
+    isConnected: !!account?.isConnected,
+    isEnabled: !!account?.isEnabled,
+  };
+};
+
+// クライアントIDは連携先のURLに載る値で、秘密ではない
+export const getXClientId = async () => {
+  await verifyAccess();
+  return (await new XService().find())?.clientId;
+};
+
+export const saveX = async (client: z.output<typeof saveXSchema>) => {
+  await verifyAccess();
+  const service = new XService();
+  const saved = await service.find();
+  return saved
+    ? service.updateClient(saved.id, client)
+    : service.create(client);
+};
+
+export const connectX = async (params: {
+  code: string;
+  codeVerifier: string;
+}) => {
+  await verifyAccess();
+  const service = new XService();
+  const saved = await service.find();
+  if (!saved) return { status: "systemError" };
+  const { status, tokens } = await exchangeCode(saved, params);
+  return tokens ? service.updateTokens(saved.id, tokens) : { status };
+};
+
+export const switchX = async ({
+  isEnabled,
+}: z.output<typeof switchXSchema>) => {
+  await verifyAccess();
+  const service = new XService();
+  const saved = await service.find();
+  if (!saved?.isConnected) return { status: "systemError" };
+  return service.updateEnabled(saved.id, isEnabled);
+};
+
+export const postToX = async (text: string) => {
+  await verifyAccess();
+  return new XService().post(text);
 };

@@ -10,6 +10,7 @@ jest.mock("../../service/gmoService");
 jest.mock("../../service/gmoApiService");
 jest.mock("../../service/lineService");
 jest.mock("../../service/lineApiService");
+jest.mock("../../useCase/postQuailDiary");
 
 describe("autoAdjustmentOrder", () => {
   const mockUpdate = jest.fn();

@@ -6,15 +6,19 @@ import {
 } from "../../../app/automaticTrading/actions";
 import { savePriceAlert } from "../../../app/priceAlert/actions";
 import {
+  postTestDiary,
   saveGmo,
   saveLine,
+  saveX,
   sendTestNotification,
+  switchX,
 } from "../../../app/setting/actions";
 import CryptocurrencyAdjustmentOrderService from "../../service/cryptocurrencyAdjustmentOrderService";
 import CryptocurrencyStaticOrderService from "../../service/cryptocurrencyStaticOrderService";
 import GmoService from "../../service/gmoService";
 import LineService from "../../service/lineService";
 import PriceAlertService from "../../service/priceAlertService";
+import XService from "../../service/xService";
 import { sendLineNotification } from "../../useCase/sendLineNotification";
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
@@ -26,6 +30,7 @@ const setHost = (host: string) =>
 
 const gmo = { apiKey: "gmo_api_key", secretKey: "gmo_secret_key" };
 const line = { channelAccessToken: "line_token", lineUserId: "line_user" };
+const x = { clientId: "x_id", clientSecret: "x_secret" };
 const alert = { isUpperLimit: true, symbol: "BTC", price: 50000 };
 const adjustment = {
   symbol: "XRP",
@@ -178,6 +183,56 @@ describe("Server Actions", () => {
         await saveStaticOrderList([buy, { ...sell, volume: Number.NaN }])
       ).toEqual({ status: "badRequest" });
       expect(list).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Xへの投稿", () => {
+    const account = { id: 3, isConnected: true, isEnabled: false, ...x };
+    const success = { status: "success" };
+
+    it("クライアントを新規作成または更新する", async () => {
+      const find = jest
+        .spyOn(XService.prototype, "find")
+        .mockResolvedValue(undefined);
+      const create = jest
+        .spyOn(XService.prototype, "create")
+        .mockResolvedValue(success);
+      const update = jest
+        .spyOn(XService.prototype, "updateClient")
+        .mockResolvedValue(success);
+
+      expect(await saveX(x)).toEqual(success);
+      expect(create).toHaveBeenCalledWith(x);
+
+      find.mockResolvedValue(account);
+      expect(await saveX(x)).toEqual(success);
+      expect(update).toHaveBeenCalledWith(3, x);
+    });
+
+    it("連携済みのときだけ有効にできる", async () => {
+      const find = jest
+        .spyOn(XService.prototype, "find")
+        .mockResolvedValue(account);
+      const update = jest
+        .spyOn(XService.prototype, "updateEnabled")
+        .mockResolvedValue(success);
+
+      expect(await switchX({ isEnabled: true })).toEqual(success);
+      expect(update).toHaveBeenCalledWith(3, true);
+
+      find.mockResolvedValue({ ...account, isConnected: false });
+      expect(await switchX({ isEnabled: true })).toEqual({
+        status: "systemError",
+      });
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+
+    it("外部ドメイン名でのアクセスでは投稿しない", async () => {
+      setHost("evil.example");
+      const post = jest.spyOn(XService.prototype, "post");
+
+      expect(await postTestDiary()).toEqual({ status: "systemError" });
+      expect(post).not.toHaveBeenCalled();
     });
   });
 

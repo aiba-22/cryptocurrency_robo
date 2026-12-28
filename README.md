@@ -56,6 +56,10 @@
   - LINE
     - LINEトークン
     - LINEユーザーID
+  - X（売り注文が成功したことを投稿する。初期状態は無効）
+    - クライアントID、クライアントシークレット（OAuth 2.0）
+    - Xの開発者画面では、アプリの種類を「Web App, Automated App or Bot」、権限を「Read and write」にし、コールバックURLに`http://127.0.0.1:3000/setting/x/callback`を登録する
+    - 保存した後に「Xと連携する」を押し、投稿したいアカウントで許可する
   - GMO
     - APIキー
     - シークレットキー
