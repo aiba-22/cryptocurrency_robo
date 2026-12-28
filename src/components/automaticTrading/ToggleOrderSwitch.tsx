@@ -24,7 +24,7 @@ const ToggleOrderSwitch: React.FC<ToggleOrderSwitchProps> = ({
         <Switch
           checked={field.value === IS_ENABLED.TRUE}
           onChange={handleSwitchButtonClick}
-          color="primary"
+          color="secondary"
         />
       }
       label={label}

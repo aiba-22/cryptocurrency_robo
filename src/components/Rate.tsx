@@ -1,19 +1,19 @@
-import { Suspense, use } from "react";
-import { Container, Grid, Paper, Typography } from "@mui/material";
+import { Fragment, Suspense, use } from "react";
+import { Box, Grid, Typography } from "@mui/material";
 import type { Rates } from "@/server/data/rates";
 import { Loading } from "./Loading";
 
 type RateProps = { symbol: string; rates: Promise<Rates | null> };
 
 export const Rate = ({ symbol, rates }: RateProps) => (
-  <Container maxWidth="sm">
-    <Typography variant="h4" gutterBottom>
-      レート情報（{symbol}）
+  <Box sx={{ mt: 4, pt: 3, borderTop: "2px dashed", borderColor: "divider" }}>
+    <Typography variant="h6" component="h3" gutterBottom>
+      いまの相場（{symbol}）
     </Typography>
     <Suspense fallback={<Loading />}>
       <RateTable symbol={symbol} rates={rates} />
     </Suspense>
-  </Container>
+  </Box>
 );
 
 const RateTable = ({ symbol, rates }: RateProps) => {
@@ -36,19 +36,21 @@ const RateTable = ({ symbol, rates }: RateProps) => {
   ];
 
   return (
-    <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-      <Grid container spacing={1}>
-        {rows.map(({ label, value }) => (
-          <Grid container key={label}>
-            <Grid item xs={6}>
-              <Typography color="textSecondary">{label}</Typography>
-            </Grid>
-            <Grid item xs={6}>
-              <Typography>{value}</Typography>
-            </Grid>
+    <Grid container component="dl" rowSpacing={1} sx={{ m: 0 }}>
+      {rows.map(({ label, value }) => (
+        <Fragment key={label}>
+          <Grid item xs={5} component="dt">
+            <Typography color="textSecondary">{label}</Typography>
           </Grid>
-        ))}
-      </Grid>
-    </Paper>
+          <Grid item xs={7} component="dd" sx={{ m: 0, textAlign: "right" }}>
+            <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>
+              {Number(value).toLocaleString("ja-JP", {
+                maximumFractionDigits: 8,
+              })}
+            </Typography>
+          </Grid>
+        </Fragment>
+      ))}
+    </Grid>
   );
 };

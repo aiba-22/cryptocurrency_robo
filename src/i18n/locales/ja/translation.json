@@ -2,7 +2,6 @@
   "automaticTrading": {
     "title": "自動取引設定"
   },
-
   "repeatTrading": {
     "title": "定量トレード",
     "form": {
@@ -63,7 +62,6 @@
     },
     "systemError": "システムエラー"
   },
-
   "gmo": {
     "title": "GMO設定",
     "form": {
@@ -84,7 +82,6 @@
     },
     "systemError": "システムエラー"
   },
-
   "line": {
     "title": "LINE設定",
     "form": {
@@ -112,7 +109,6 @@
     },
     "systemError": "システムエラー"
   },
-
   "priceAlert": {
     "title": "価格アラート設定",
     "form": {
@@ -136,10 +132,29 @@
     },
     "systemError": "システムエラー"
   },
-
   "rate": {
     "list": {
       "systemError": "システムエラー"
+    }
+  },
+  "quail": {
+    "priceAlert": {
+      "watching": "{{symbol}}が{{price}}円を{{direction}}ら、LINEで知らせる設定だよ。",
+      "unset": "見張る値段を教えてね。その値段になったらLINEで知らせるよ。",
+      "upper": "上回った",
+      "lower": "下回った"
+    },
+    "automaticTrading": {
+      "loading": "いまの設定を確認しているよ。",
+      "working": "{{orders}}が有効だよ。条件がそろったら稼ぎに行くね。",
+      "sleeping": "有効な注文がないから、お昼寝中。注文を有効にして保存すると出稼ぎに行くよ。",
+      "buy": "定量トレードの買い",
+      "sell": "定量トレードの売り",
+      "adjustment": "可変トレード"
+    },
+    "setting": {
+      "title": "各種設定",
+      "message": "稼ぎに行くにはGMOのキー、お便りを届けるにはLINEのトークンが必要だよ。"
     }
   }
 }

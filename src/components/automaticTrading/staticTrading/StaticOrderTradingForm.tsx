@@ -107,7 +107,11 @@ export const StaticOrderTradingForm = ({
                 <InputLabel id="static-symbol-label">
                   {t("form.symbolLabel")}
                 </InputLabel>
-                <Select {...field} labelId="static-symbol-label" label="通貨">
+                <Select
+                  {...field}
+                  labelId="static-symbol-label"
+                  label={t("form.symbolLabel")}
+                >
                   {CRYPTOCURRENCY_LIST.map((cryptocurrency) => (
                     <MenuItem key={cryptocurrency} value={cryptocurrency}>
                       {cryptocurrency.toUpperCase()}

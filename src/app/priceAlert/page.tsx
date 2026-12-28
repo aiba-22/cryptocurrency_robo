@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Container, Typography } from "@mui/material";
+import { Container } from "@mui/material";
 import { Loading } from "@/components/Loading";
 import { PriceAlertForm } from "@/components/PriceAlertForm";
+import { Panel } from "@/components/Panel";
+import { QuailHero } from "@/components/quail/QuailHero";
 import { t } from "@/i18n/server";
 import { getRates, type Rates } from "@/server/data/rates";
 import { getPriceAlert } from "@/server/data/settings";
@@ -17,9 +19,6 @@ export default async function Page() {
 
   return (
     <Container maxWidth="sm">
-      <Typography variant="h4" gutterBottom>
-        {t("priceAlert.title")}
-      </Typography>
       <Suspense fallback={<Loading />}>
         <PriceAlertSection rates={rates} />
       </Suspense>
@@ -31,4 +30,24 @@ const PriceAlertSection = async ({
   rates,
 }: {
   rates: Promise<Rates | null>;
-}) => <PriceAlertForm setting={await getPriceAlert()} rates={rates} />;
+}) => {
+  const setting = await getPriceAlert();
+  const message = setting
+    ? t("quail.priceAlert.watching", {
+        symbol: setting.symbol,
+        price: setting.price.toLocaleString("ja-JP"),
+        direction: t(
+          `quail.priceAlert.${setting.isUpperLimit ? "upper" : "lower"}`
+        ),
+      })
+    : t("quail.priceAlert.unset");
+
+  return (
+    <>
+      <QuailHero title={t("priceAlert.title")} message={message} mood="watch" />
+      <Panel>
+        <PriceAlertForm setting={setting} rates={rates} />
+      </Panel>
+    </>
+  );
+};

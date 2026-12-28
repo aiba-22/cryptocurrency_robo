@@ -98,7 +98,7 @@ export const AdjustmentTradingForm = ({
                 <Select
                   {...field}
                   labelId="adjustment-symbol-label"
-                  label="通貨"
+                  label={t("form.symbolLabel")}
                 >
                   {CRYPTOCURRENCY_LIST.map((cryptocurrency) => (
                     <MenuItem key={cryptocurrency} value={cryptocurrency}>

@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Container, Typography } from "@mui/material";
+import { Container, Stack } from "@mui/material";
 import { Loading } from "@/components/Loading";
+import { Panel } from "@/components/Panel";
+import { QuailHero } from "@/components/quail/QuailHero";
 import { GmoForm } from "@/components/serviceSetting/GmoForm";
 import { LineForm } from "@/components/serviceSetting/LineForm";
 import { t } from "@/i18n/server";
@@ -14,13 +16,20 @@ export default async function Page() {
   await connection();
 
   return (
-    <Container>
-      <SettingPanel title={t("line.title")}>
-        <LineSection />
-      </SettingPanel>
-      <SettingPanel title={t("gmo.title")}>
-        <GmoSection />
-      </SettingPanel>
+    <Container maxWidth="sm">
+      <QuailHero
+        title={t("quail.setting.title")}
+        message={t("quail.setting.message")}
+        mood="guide"
+      />
+      <Stack spacing={3}>
+        <SettingPanel title={t("line.title")}>
+          <LineSection />
+        </SettingPanel>
+        <SettingPanel title={t("gmo.title")}>
+          <GmoSection />
+        </SettingPanel>
+      </Stack>
     </Container>
   );
 }
@@ -32,12 +41,9 @@ const SettingPanel = ({
   title: string;
   children: React.ReactNode;
 }) => (
-  <Container maxWidth="sm">
-    <Typography variant="h4" gutterBottom>
-      {title}
-    </Typography>
+  <Panel title={title}>
     <Suspense fallback={<Loading />}>{children}</Suspense>
-  </Container>
+  </Panel>
 );
 
 const LineSection = async () => (
