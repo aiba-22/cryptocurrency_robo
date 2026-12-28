@@ -19,7 +19,7 @@ describe("postQuailDiary", () => {
     find.mockResolvedValue({ isEnabled: true });
     await postQuailDiary("BTC");
     expect(post.mock.calls).toEqual([
-      ["【出稼ぎウズラ日記】\nBTCを売って稼いできたよ！\n（12/28 22:05）"],
+      ["【出稼ぎウズラ日記】\nBTCを売って稼いできたっぴ！\n（12/28 22:05）"],
     ]);
   });
 

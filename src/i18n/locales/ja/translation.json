@@ -196,15 +196,15 @@
   },
   "quail": {
     "priceAlert": {
-      "watching": "{{symbol}}が{{price}}円を{{direction}}ら、LINEで知らせる設定だよ。",
-      "unset": "見張る値段を教えてね。その値段になったらLINEで知らせるよ。",
+      "watching": "{{symbol}}が{{price}}円を{{direction}}ら、LINEで知らせるっぴ！",
+      "unset": "見張る値段を教えてほしいっぴ。その値段になったらLINEで知らせるっぴ！",
       "upper": "上回った",
       "lower": "下回った"
     },
     "automaticTrading": {
-      "loading": "いまの設定を確認しているよ。",
-      "working": "{{orders}}が有効だよ。条件がそろったら稼ぎに行くね。",
-      "sleeping": "有効な注文がないから、お昼寝中。注文を有効にして保存すると出稼ぎに行くよ。",
+      "loading": "いまの設定を確認してるっぴ。",
+      "working": "{{orders}}で出稼ぎ中だっぴ！条件がそろったら売り買いするっぴ。",
+      "sleeping": "注文がないからお昼寝中だっぴ。オンにして保存すると出稼ぎに行くっぴ！",
       "buy": "定量トレードの買い",
       "sell": "定量トレードの売り",
       "adjustment": "可変トレード",
@@ -212,7 +212,7 @@
     },
     "setting": {
       "title": "各種設定",
-      "message": "稼ぎに行くにはGMOのキー、お便りを届けるにはLINEのトークンが必要だよ。"
+      "message": "出稼ぎにはGMOのキー、お便りにはLINEのトークンがいるっぴ！"
     }
   },
   "x": {
@@ -229,7 +229,7 @@
       "reconnectButton": "連携し直す",
       "testButton": "テスト投稿",
       "testConfirm": "Xに実際に投稿され、料金がかかることがあります。投稿しますか？",
-      "testMessage": "【出稼ぎウズラ日記】\n出稼ぎの準備ができたよ！"
+      "testMessage": "【出稼ぎウズラ日記】\n出稼ぎの準備ができたっぴ！"
     },
     "validation": {
       "required": "入力必須項目です"

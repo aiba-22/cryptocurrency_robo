@@ -12,7 +12,7 @@ const formatNow = () =>
 // 公開されるため、価格と数量は載せない。
 // Xは同じ文章の投稿を拒否するので、日時を入れて毎回違う文にする
 export const buildQuailDiary = (symbol: string) =>
-  `【出稼ぎウズラ日記】\n${symbol}を売って稼いできたよ！\n（${formatNow()}）`;
+  `【出稼ぎウズラ日記】\n${symbol}を売って稼いできたっぴ！\n（${formatNow()}）`;
 
 // 日記の失敗で売買の処理を止めないよう、例外は外に出さない
 export const postQuailDiary = async (symbol: string) => {
